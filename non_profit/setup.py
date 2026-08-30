@@ -15,22 +15,6 @@ def setup_non_profit():
 	make_custom_records()
 	make_custom_fields()
 
-	has_domain = frappe.get_doc({
-		'doctype': 'Has Domain',
-		'parent': 'Domain Settings',
-		'parentfield': 'active_domains',
-		'parenttype': 'Domain Settings',
-		'domain': 'Non Profit',
-	})
-	has_domain.save()
-
-	domain = frappe.get_doc('Domain', 'Non Profit')
-	domain.setup_domain()
-
-	domain_settings = frappe.get_single('Domain Settings')
-	domain_settings.append('active_domains', dict(domain=domain))
-	frappe.clear_cache()
-
 
 data = {
 	'on_setup': 'non_profit.setup.setup_non_profit'
