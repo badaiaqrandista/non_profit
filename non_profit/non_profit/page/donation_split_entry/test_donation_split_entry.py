@@ -94,6 +94,53 @@ class TestDonationSplitEntry(unittest.TestCase):
 				splits=[{"account": "Sales - _TC", "amount": 0}],
 			)
 
+	def test_create_donation_split_journal_entry_requires_member_dimension(self):
+		member = create_test_member()
+
+		frappe.db.delete("Accounting Dimension", {"document_type": "Member"})
+		try:
+			with self.assertRaises(frappe.ValidationError):
+				create_donation_split_journal_entry(
+					member=member.name,
+					company="_Test Company",
+					posting_date="2026-08-30",
+					payment_account="Cash - _TC",
+					splits=[{"account": "Sales - _TC", "amount": 50}],
+				)
+		finally:
+			# Restore the dimension so the rest of the suite is unaffected.
+			ensure_member_dimension()
+
+	def test_create_donation_split_journal_entry_rejects_account_of_other_company(self):
+		other_company_account = frappe.db.get_value(
+			"Account", {"company": "_Test Company 1", "is_group": 0}, "name"
+		)
+		if not other_company_account:
+			self.skipTest("No leaf account available for _Test Company 1")
+
+		member = create_test_member()
+
+		with self.assertRaises(frappe.ValidationError):
+			create_donation_split_journal_entry(
+				member=member.name,
+				company="_Test Company",
+				posting_date="2026-08-30",
+				payment_account="Cash - _TC",
+				splits=[{"account": other_company_account, "amount": 50}],
+			)
+
+	def test_create_donation_split_journal_entry_rejects_group_account(self):
+		member = create_test_member()
+
+		with self.assertRaises(frappe.ValidationError):
+			create_donation_split_journal_entry(
+				member=member.name,
+				company="_Test Company",
+				posting_date="2026-08-30",
+				payment_account="Cash - _TC",
+				splits=[{"account": "Application of Funds (Assets) - _TC", "amount": 50}],
+			)
+
 	def test_create_donation_split_journal_entry_requires_default_party_for_payable(self):
 		self.settings.set("donation_split_funds", [])
 		self.settings.append("donation_split_funds", {"account": "Creditors - _TC"})

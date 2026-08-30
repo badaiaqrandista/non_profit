@@ -14,6 +14,16 @@ def make_custom_records():
 def setup_non_profit():
 	make_custom_records()
 	make_custom_fields()
+	create_member_accounting_dimension()
+
+
+def create_member_accounting_dimension():
+	# `install_app` marks every patch in patches.txt as already-executed without
+	# running it, so a fresh install would otherwise never get the Member
+	# Accounting Dimension. The patch is idempotent, so calling it here is safe.
+	from non_profit.patches.create_member_accounting_dimension import execute
+
+	execute()
 
 
 data = {

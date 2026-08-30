@@ -14,6 +14,11 @@ non_profit.DonationSplitEntry = class DonationSplitEntry {
 	constructor(page) {
 		this.page = page;
 		this.funds = [];
+		this.funds_request_id = 0;
+		// Guards the Payment Account reset in refresh_funds() so that the default
+		// payment account applied at page load is not immediately wiped by the
+		// change handler that fires when the default Company is set.
+		this.defaults_applied = false;
 
 		this.page.set_primary_action(__("Create Journal Entry"), () => this.submit());
 		this.make_header_form();
@@ -71,23 +76,36 @@ non_profit.DonationSplitEntry = class DonationSplitEntry {
 		Promise.all([
 			frappe.db.get_single_value("Non Profit Settings", "donation_company"),
 			frappe.db.get_single_value("Non Profit Settings", "donation_payment_account"),
-		]).then(([company, payment_account]) => {
-			let promises = [];
+		]).then(async ([company, payment_account]) => {
+			// Set the defaults sequentially: setting Company fires its change
+			// handler (which calls refresh_funds), so Payment Account must only be
+			// applied afterwards. refresh_funds() is not called explicitly here --
+			// the Company change handler already triggers it.
 			if (company) {
-				promises.push(this.header_form.set_value("company", company));
+				await this.header_form.set_value("company", company);
 			}
 			if (payment_account) {
-				promises.push(this.header_form.set_value("payment_account", payment_account));
+				await this.header_form.set_value("payment_account", payment_account);
 			}
-			Promise.all(promises).then(() => this.refresh_funds());
+			this.defaults_applied = true;
 		});
 	}
 
 	refresh_funds() {
+		if (this.defaults_applied) {
+			// The Company changed after page load: a Payment Account picked for the
+			// previous company is no longer valid, so force a re-selection.
+			this.header_form.set_value("payment_account", "");
+		}
+
 		let company = this.header_form.get_value("company");
 		this.funds_wrapper.empty();
 		this.funds_form = null;
 		this.funds = [];
+
+		// Discard responses that belong to a superseded request (e.g. the user
+		// switched Company again before the previous fetch resolved).
+		let request_id = ++this.funds_request_id;
 
 		if (!company) {
 			return;
@@ -100,12 +118,17 @@ non_profit.DonationSplitEntry = class DonationSplitEntry {
 				args: { company },
 			})
 			.then((r) => {
+				if (request_id !== this.funds_request_id) {
+					return;
+				}
 				this.funds = r.message || [];
 				this.render_funds();
 			});
 	}
 
 	render_funds() {
+		this.funds_wrapper.empty();
+
 		if (!this.funds.length) {
 			this.funds_wrapper.html(`
 				<div class="text-muted margin-top">
