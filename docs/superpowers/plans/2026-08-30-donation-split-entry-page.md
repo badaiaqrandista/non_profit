@@ -27,11 +27,11 @@
 **Context:** The admin needs an arbitrary-length, admin-configurable list of fund accounts (Income or Payable) attached to the existing single doctype `Non Profit Settings`. This is pure schema — no custom validation lives on the child doctype itself; the "Payable rows need `default_party`" rule is enforced later, server-side, at Journal-Entry-creation time (Task 4), per the spec's Error Handling section.
 
 **Files:**
-- Create: `non_profit/non_profit/non_profit/doctype/donation_split_fund/__init__.py`
-- Create: `non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json`
-- Create: `non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py`
-- Modify: `non_profit/non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json`
-- Test: `non_profit/non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`
+- Create: `non_profit/non_profit/doctype/donation_split_fund/__init__.py`
+- Create: `non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json`
+- Create: `non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py`
+- Modify: `non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json`
+- Test: `non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`
 
 **Interfaces:**
 - Consumes: nothing from other tasks.
@@ -39,12 +39,12 @@
 
 - [ ] **Step 1: Create the child doctype files**
 
-`non_profit/non_profit/non_profit/doctype/donation_split_fund/__init__.py`:
+`non_profit/non_profit/doctype/donation_split_fund/__init__.py`:
 ```python
 ```
 (empty file)
 
-`non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py`:
+`non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py`:
 ```python
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
@@ -56,7 +56,7 @@ class DonationSplitFund(Document):
 	pass
 ```
 
-`non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json`:
+`non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json`:
 ```json
 {
  "actions": [],
@@ -105,14 +105,14 @@ class DonationSplitFund(Document):
 
 Run:
 ```bash
-python3 -m py_compile non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py
-python3 -m json.tool non_profit/non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json > /dev/null
+python3 -m py_compile non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.py
+python3 -m json.tool non_profit/non_profit/doctype/donation_split_fund/donation_split_fund.json > /dev/null
 ```
 Expected: both commands exit 0 with no output.
 
 - [ ] **Step 3: Add the `donation_split_funds` Table field to `Non Profit Settings`**
 
-Read the current `field_order` array and the `donation_payment_account` field block in `non_profit/non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json` first (they must match exactly for the edit to apply). Then:
+Read the current `field_order` array and the `donation_payment_account` field block in `non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json` first (they must match exactly for the edit to apply). Then:
 
 1. In `field_order`, insert `"donation_split_section"` and `"donation_split_funds"` immediately after `"donation_payment_account"` and before `"section_break_27"`:
 
@@ -143,12 +143,12 @@ Read the current `field_order` array and the `donation_payment_account` field bl
 
 - [ ] **Step 4: Verify the edited JSON is still valid**
 
-Run: `python3 -m json.tool non_profit/non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json > /dev/null`
+Run: `python3 -m json.tool non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json > /dev/null`
 Expected: exits 0, no output.
 
 - [ ] **Step 5: Write the test**
 
-Replace the contents of `non_profit/non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`:
+Replace the contents of `non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`:
 
 ```python
 # Copyright (c) 2020, Frappe Technologies Pvt. Ltd. and Contributors
@@ -186,7 +186,7 @@ class TestNonProfitSettings(unittest.TestCase):
 
 - [ ] **Step 6: Verify the test file compiles**
 
-Run: `python3 -m py_compile non_profit/non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`
+Run: `python3 -m py_compile non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py`
 Expected: exits 0.
 
 Note (cannot be run in this environment): `bench --site <site> run-tests --app non_profit --module non_profit.non_profit.doctype.non_profit_settings.test_non_profit_settings` should be run on a real site before merging, and is expected to pass (1 test, `test_donation_split_funds_child_table`).
@@ -194,7 +194,7 @@ Note (cannot be run in this environment): `bench --site <site> run-tests --app n
 - [ ] **Step 7: Commit**
 
 ```bash
-git add non_profit/non_profit/non_profit/doctype/donation_split_fund non_profit/non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json non_profit/non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py
+git add non_profit/non_profit/doctype/donation_split_fund non_profit/non_profit/doctype/non_profit_settings/non_profit_settings.json non_profit/non_profit/doctype/non_profit_settings/test_non_profit_settings.py
 git commit -m "feat: add Donation Split Fund child doctype to Non Profit Settings"
 ```
 
@@ -301,11 +301,11 @@ git commit -m "feat: add migrate patch to create the Member accounting dimension
 **Context:** Set up the `Donation Split Entry` Page (module `Non Profit`) with a minimal client script placeholder (replaced fully in Task 5) and the whitelisted method the client uses to fetch the configured fund accounts for a Company, per spec section 3 ("Fund fields (dynamic)").
 
 **Files:**
-- Create: `non_profit/non_profit/non_profit/page/donation_split_entry/__init__.py`
-- Create: `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.json`
-- Create: `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
-- Create: `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
-- Test: `non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
+- Create: `non_profit/non_profit/page/donation_split_entry/__init__.py`
+- Create: `non_profit/non_profit/page/donation_split_entry/donation_split_entry.json`
+- Create: `non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
+- Create: `non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
+- Test: `non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
 
 **Interfaces:**
 - Consumes: `Non Profit Settings.donation_split_funds` rows (Task 1: `.account`, `.default_party`).
@@ -313,12 +313,12 @@ git commit -m "feat: add migrate patch to create the Member accounting dimension
 
 - [ ] **Step 1: Create the page scaffold**
 
-`non_profit/non_profit/non_profit/page/donation_split_entry/__init__.py`:
+`non_profit/non_profit/page/donation_split_entry/__init__.py`:
 ```python
 ```
 (empty file)
 
-`non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.json`:
+`non_profit/non_profit/page/donation_split_entry/donation_split_entry.json`:
 ```json
 {
  "content": null,
@@ -346,7 +346,7 @@ git commit -m "feat: add migrate patch to create the Member accounting dimension
 }
 ```
 
-`non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js` (placeholder — replaced in Task 5):
+`non_profit/non_profit/page/donation_split_entry/donation_split_entry.js` (placeholder — replaced in Task 5):
 ```javascript
 frappe.pages["donation-split-entry"].on_page_load = function (wrapper) {
 	frappe.ui.make_app_page({
@@ -357,7 +357,7 @@ frappe.pages["donation-split-entry"].on_page_load = function (wrapper) {
 };
 ```
 
-`non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`:
+`non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`:
 ```python
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
@@ -391,14 +391,14 @@ def get_donation_split_funds(company):
 
 Run:
 ```bash
-python3 -m py_compile non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py
-python3 -m json.tool non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.json > /dev/null
+python3 -m py_compile non_profit/non_profit/page/donation_split_entry/donation_split_entry.py
+python3 -m json.tool non_profit/non_profit/page/donation_split_entry/donation_split_entry.json > /dev/null
 ```
 Expected: both exit 0.
 
 - [ ] **Step 3: Write the test**
 
-`non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`:
+`non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`:
 ```python
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
@@ -446,7 +446,7 @@ class TestDonationSplitEntry(unittest.TestCase):
 
 - [ ] **Step 4: Verify test file syntax**
 
-Run: `python3 -m py_compile non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
+Run: `python3 -m py_compile non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
 Expected: exits 0.
 
 Note (cannot be run in this environment): `bench --site <site> run-tests --app non_profit --module non_profit.non_profit.page.donation_split_entry.test_donation_split_entry` should be run on a real site before merging.
@@ -454,7 +454,7 @@ Note (cannot be run in this environment): `bench --site <site> run-tests --app n
 - [ ] **Step 5: Commit**
 
 ```bash
-git add non_profit/non_profit/non_profit/page/donation_split_entry
+git add non_profit/non_profit/page/donation_split_entry
 git commit -m "feat: scaffold Donation Split Entry page with get_donation_split_funds"
 ```
 
@@ -465,8 +465,8 @@ git commit -m "feat: scaffold Donation Split Entry page with get_donation_split_
 **Context:** The core business logic. Builds and inserts a draft Journal Entry: one debit row on `payment_account` for the sum of all splits, one credit row per non-zero split (Payable rows get `party_type`/`party` from that fund's `default_party`), every row (debit and credit) tagged with the `Member` dimension via `get_dimension_fieldname("Member")`. Matches spec section 3 "Submit flow" step 3, and the spec's "Testing" section verbatim (correct debit/credit rows, party only on Payable rows, member dimension on every row, validation errors for zero-total and missing-party).
 
 **Files:**
-- Modify: `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
-- Modify: `non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
+- Modify: `non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
+- Modify: `non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
 
 **Interfaces:**
 - Consumes: `get_dimension_fieldname` from `erpnext.accounts.doctype.accounting_dimension.accounting_dimension` (Task 2's patch guarantees a `Member` dimension exists, so this resolves to `"member"`); `Non Profit Settings.donation_split_funds` rows (Task 1).
@@ -474,7 +474,7 @@ git commit -m "feat: scaffold Donation Split Entry page with get_donation_split_
 
 - [ ] **Step 1: Add the method**
 
-Append to `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py` (add the two new imports to the existing top-of-file import block):
+Append to `non_profit/non_profit/page/donation_split_entry/donation_split_entry.py` (add the two new imports to the existing top-of-file import block):
 
 ```python
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
@@ -544,12 +544,12 @@ def create_donation_split_journal_entry(member, company, posting_date, payment_a
 
 - [ ] **Step 2: Verify syntax**
 
-Run: `python3 -m py_compile non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
+Run: `python3 -m py_compile non_profit/non_profit/page/donation_split_entry/donation_split_entry.py`
 Expected: exits 0.
 
 - [ ] **Step 3: Write the tests**
 
-Add to the top of `non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`, alongside the existing import:
+Add to the top of `non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`, alongside the existing import:
 
 ```python
 from frappe.utils import flt
@@ -660,7 +660,7 @@ Add these test methods to `TestDonationSplitEntry`:
 
 - [ ] **Step 4: Verify test file syntax**
 
-Run: `python3 -m py_compile non_profit/non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
+Run: `python3 -m py_compile non_profit/non_profit/page/donation_split_entry/test_donation_split_entry.py`
 Expected: exits 0.
 
 Note (cannot be run in this environment): `bench --site <site> run-tests --app non_profit --module non_profit.non_profit.page.donation_split_entry.test_donation_split_entry` should be run on a real site before merging, and is expected to pass (5 tests total across Tasks 3 and 4).
@@ -668,7 +668,7 @@ Note (cannot be run in this environment): `bench --site <site> run-tests --app n
 - [ ] **Step 5: Commit**
 
 ```bash
-git add non_profit/non_profit/non_profit/page/donation_split_entry
+git add non_profit/non_profit/page/donation_split_entry
 git commit -m "feat: build draft split-donation Journal Entry server-side"
 ```
 
@@ -679,7 +679,7 @@ git commit -m "feat: build draft split-donation Journal Entry server-side"
 **Context:** Replace the Task 3 placeholder with the full page: header fields (Member, Company, Posting Date, Payment Account with Non Profit Settings defaults), a dynamically-rendered Currency field per configured fund plus a read-only Total, and the "Create Journal Entry" primary action. Built with two separate `frappe.ui.FieldGroup` instances sharing `page.body`: a fixed header form (created once) and a fund-splits form (destroyed and rebuilt into its own wrapper `<div>` on load and on Company change), since `frappe.ui.FieldGroup` has no supported API for adding fields to an already-`make()`'d instance (confirmed against `frappe/frappe/public/js/frappe/ui/field_group.js` and `frappe/frappe/public/js/frappe/form/layout.js` — `Layout.make()` just does `this.wrapper = $('<div class="form-layout">').appendTo(this.parent)`, so a fresh `body` container per rebuild is the clean way to redo this).
 
 **Files:**
-- Modify: `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
+- Modify: `non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
 
 **Interfaces:**
 - Consumes: `non_profit.non_profit.page.donation_split_entry.donation_split_entry.get_donation_split_funds(company)` (Task 3, returns `[{account, account_name, account_type}, ...]`) and `create_donation_split_journal_entry(member, company, posting_date, payment_account, splits)` (Task 4, returns the new Journal Entry's name).
@@ -687,7 +687,7 @@ git commit -m "feat: build draft split-donation Journal Entry server-side"
 
 - [ ] **Step 1: Replace the placeholder client script**
 
-Replace the full contents of `non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`:
+Replace the full contents of `non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`:
 
 ```javascript
 frappe.provide("non_profit");
@@ -897,7 +897,7 @@ non_profit.DonationSplitEntry = class DonationSplitEntry {
 
 - [ ] **Step 2: Sanity-check the JS for obvious syntax errors**
 
-Run: `node --check non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
+Run: `node --check non_profit/non_profit/page/donation_split_entry/donation_split_entry.js`
 Expected: exits 0, no output. (If `node` isn't available in this environment, skip — this is a best-effort syntax check only; Frappe's own JS bundler is the real check, and that requires a bench.)
 
 - [ ] **Step 3: Manual browser verification (requires a real bench/site — cannot be done in this environment)**
@@ -916,6 +916,6 @@ Record the outcome of this walkthrough before considering the feature done; do n
 - [ ] **Step 4: Commit**
 
 ```bash
-git add non_profit/non_profit/non_profit/page/donation_split_entry/donation_split_entry.js
+git add non_profit/non_profit/page/donation_split_entry/donation_split_entry.js
 git commit -m "feat: build Donation Split Entry page UI"
 ```
