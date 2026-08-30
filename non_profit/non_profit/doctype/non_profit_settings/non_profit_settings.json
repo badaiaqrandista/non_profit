@@ -31,6 +31,8 @@
   "automate_donation_payment_entries",
   "donation_debit_account",
   "donation_payment_account",
+  "donation_split_section",
+  "donation_split_funds",
   "section_break_27",
   "creation_user"
  ],
@@ -227,6 +229,18 @@
    "label": "Creation User",
    "options": "User",
    "reqd": 1
+  },
+  {
+   "fieldname": "donation_split_section",
+   "fieldtype": "Section Break",
+   "label": "Donation Split Funds"
+  },
+  {
+   "description": "Fund accounts (Income or Payable) available for splitting a member's donation on the Donation Split Entry page. Row order determines the order fields render on that page.",
+   "fieldname": "donation_split_funds",
+   "fieldtype": "Table",
+   "label": "Donation Split Funds",
+   "options": "Donation Split Fund"
   }
  ],
  "index_web_pages_for_search": 1,
